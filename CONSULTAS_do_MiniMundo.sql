@@ -63,6 +63,38 @@ WHERE px.datas_pix >= 3
   AND d.datas_refeicao >= 4
 ORDER BY u.nome;
 
+-- 3ª CONSULTA: Horários com demanda superior à média da mesma modalidade
+USE ru_ufrb;
+
+WITH por_horario AS (
+    SELECT h.id_horario,
+           h.id_tipo,
+           t.nome                  AS tipo_refeicao,
+           h.data,
+           h.inicio,
+           h.capacidade_maxima     AS vagas_ofertadas,
+           COUNT(a.id_agendamento) AS reservas_confirmadas
+    FROM HORARIO_ATENDIMENTO h
+    JOIN TIPO_REFEICAO t ON t.id_tipo = h.id_tipo
+    LEFT JOIN AGENDAMENTO a ON a.id_horario = h.id_horario
+                           AND a.status IN ('CONFIRMADO', 'ATENDIDO')
+    GROUP BY h.id_horario, h.id_tipo, t.nome, h.data, h.inicio, h.capacidade_maxima
+),
+com_media AS (
+    SELECT ph.*,
+           AVG(reservas_confirmadas) OVER (PARTITION BY id_tipo) AS media_do_tipo
+    FROM por_horario ph
+)
+SELECT data,
+       inicio                                            AS horario_inicio,
+       tipo_refeicao,
+       vagas_ofertadas,
+       reservas_confirmadas,
+       vagas_ofertadas - reservas_confirmadas            AS vagas_disponiveis,
+       ROUND(reservas_confirmadas / vagas_ofertadas * 100, 1) AS taxa_ocupacao_pct
+FROM com_media
+WHERE reservas_confirmadas > media_do_tipo
+ORDER BY tipo_refeicao, data, inicio;
 
 
 

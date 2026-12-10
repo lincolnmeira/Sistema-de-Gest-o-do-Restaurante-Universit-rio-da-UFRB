@@ -14,7 +14,7 @@
 - Esqueleto Flask da antiga T-07 concluído e mantido como base opcional da Fase 3.
 - Minimundo, modelo conceitual (Chen, 16 entidades, 22 relacionamentos), DER / modelo relacional (16 tabelas, 99 campos) e 75 regras de negócio (RN-01 a RN-75, arquivo `docs/Regras_de_Negocio_RU_UFRB.md`).
 - SQL de criação `Banco_Restaurante_UFRB.sql` (MySQL 8, banco `ru_ufrb`): só PK, FK e UNIQUE. Sem `NOT NULL` extra, `CHECK`, triggers, views nem procedures.
-- Dados de exemplo `dados_exemplo_RU_UFRB.sql` e arquivo de consultas do minimundo com cinco consultas; T-01 corrigiu as consultas 1 e 2. O enunciado agora exige dez consultas no total.
+- Dados fictícios em `dados_exemplo_RU_UFRB.sql` e `sql/T-02_dados_exemplo.sql`; `CONSULTAS_do_MiniMundo.sql` reúne as dez consultas, com versões modulares das consultas 3–10 em `sql/T-03` a `sql/T-06`.
 - Artigo (minuta LaTeX): `artigo_RU_UFRB.tex` / `.pdf`.
 - Slides: `apresentacao_RU_UFRB_v2.pptx` (23 slides) e `Template_Apresentacao_UFRB.potx/.pptx`. O colega tem um deck Beamer (25 slides, `main.pdf`).
 
@@ -54,7 +54,7 @@
 |---|---|
 | `Banco_Restaurante_UFRB.sql` (raiz) | Criação do banco e das 16 tabelas |
 | `dados_exemplo_RU_UFRB.sql` (raiz) | Dados fictícios |
-| `CONSULTAS_do_MiniMundo.sql` (raiz) | 2 consultas analíticas |
+| `CONSULTAS_do_MiniMundo.sql` (raiz) | As dez consultas do minimundo em um só arquivo |
 | `README.md` (raiz) | README do repositório |
 | `DER_draw.io/` | `DER_Restaurante_Universitario_UFRB.drawio`, `Modelo_Relacional_Chen_Restaurante_Universitario_UFRB.drawio` |
 | `docs/` | Minimundo (PDF), Modelo Conceitual (PDF), `Modelo_Lógico_RU_UFRB_Esquema.md`, `Regras_de_Negocio_RU_UFRB.md` (75 regras) |
@@ -116,3 +116,4 @@
 
 
 - 2026-12-09 | Codex | aplicacao | O3-07 | Documentadas instalação, carga ordenada do banco, configuração segura do .env e inicialização local | arquivos: README.md, ESCOPO.md, MEMORIA.md | testado: fluxo completo em banco temporário MySQL 8.0.36 e Flask; dez consultas e operações Pix/agendamento aprovadas
+- 2026-12-10 | Codex | main | T-11 | README reorganizado como guia de entrada, com descrições simples dos arquivos, dez consultas, ordem correta da carga e execução do Flask | arquivos: README.md, ESCOPO.md, MEMORIA.md | testado: revisão estática dos caminhos e da ordem dos scripts

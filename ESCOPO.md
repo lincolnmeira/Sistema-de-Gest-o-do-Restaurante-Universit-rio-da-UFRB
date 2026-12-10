@@ -30,6 +30,7 @@
 | T-08 | Criar `calcular_saldo_carteira` e `auditar_carteiras_usuarios` (`sql/T-08_auditar_carteiras.sql`) | T-02, T-07 | feito | Codex | Procedure percorre carteiras e movimentações com cursores externo/interno, função, acumuladores, IF e tratamento de exceções; registra divergências e detecta os quatro tipos de suspeita pedidos; emite resumo final. |
 | T-09 | Criar `calcular_total_faltas` e `processar_faltas_mensais` (`sql/T-09_processar_faltas.sql`) | T-02 | feito | Codex | Procedure usa cursores externo/interno, função, IF e tratamento de exceções; conta faltas pelas regras propostas, evita ocorrência duplicada por período/regra e apresenta os quatro totais pedidos. |
 | T-10 | Testes das duas procedures (`sql/T-10_testes_procedures.sql`) | T-08, T-09 | feito | Codex | Casos válidos e inválidos verificam auditoria, suspeitas, faltas, limite, não duplicidade e resumos em banco limpo. |
+| T-11 | Revisar README e documentar a organização final do repositório | T-01 a T-10 | feito | Codex | README descreve os arquivos reais, explica que `CONSULTAS_do_MiniMundo.sql` contém as dez consultas e indica a ordem de execução sem duplicar a carga base. |
 
 ### Consultas obrigatórias
 

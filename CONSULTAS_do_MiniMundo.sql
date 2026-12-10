@@ -3,17 +3,17 @@ USE ru_ufrb;
 -- 1° CONSULTA: Análise de utilização por categoria de usuário 
 WITH por_categoria AS (
      SELECT c.id_categoria , c.nome AS categoria, 
-			COUNT(DISTINCT CASE WHEN a.status IN ('CONFIRMADO' , 'ATENDIDO') THEN u.id_usuario END) AS usuarios_com_agendamneto_confirmado,
+			COUNT(DISTINCT CASE WHEN a.status IN ('AGENDADO', 'ATENDIDO') THEN u.id_usuario END) AS usuarios_com_agendamento,
             SUM(a.status = 'ATENDIDO' ) AS refeicoes_realizadas
 		
-        FROM categoria_usuario c 
-        JOIN usuario u  ON  u.id_categoria = c.id_categoria
-        JOIN agendamento a ON a.id_usuario = u.id_usuario
-        JOIN horario_atendimento h ON h.id_horario = a.id_horario
+        FROM CATEGORIA_USUARIO c
+        JOIN USUARIO u  ON  u.id_categoria = c.id_categoria
+        JOIN AGENDAMENTO a ON a.id_usuario = u.id_usuario
+        JOIN HORARIO_ATENDIMENTO h ON h.id_horario = a.id_horario
         WHERE h.data BETWEEN '2026-08-01' AND '2026-12-31'  -- periodo do semestre
         GROUP BY c.id_categoria, c.nome
 )
-SELECT categoria, usuarios_com_agendamneto_confirmado, refeicoes_realizadas
+SELECT categoria, usuarios_com_agendamento, refeicoes_realizadas
 FROM por_categoria
 WHERE refeicoes_realizadas >  (SELECT  AVG(refeicoes_realizadas) FROM por_categoria)
 ORDER BY refeicoes_realizadas DESC;
@@ -72,7 +72,7 @@ WITH por_horario AS (
     FROM HORARIO_ATENDIMENTO h
     JOIN TIPO_REFEICAO t ON t.id_tipo = h.id_tipo
     LEFT JOIN AGENDAMENTO a ON a.id_horario = h.id_horario
-                           AND a.status IN ('CONFIRMADO', 'ATENDIDO')
+                           AND a.status IN ('AGENDADO', 'ATENDIDO')
     GROUP BY h.id_horario, h.id_tipo, t.nome, h.data, h.inicio, h.capacidade_maxima
 ),
 com_media AS (

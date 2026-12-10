@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Consultas | RU UFRB{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-4">Consultas e views</h1>
+  <form method="post" class="row g-2 mb-4">
+    <div class="col-md-8">
+      <label class="form-label" for="consulta">Consulta</label>
+      <select class="form-select" id="consulta" name="consulta">
+        {% for id, opcao in opcoes.items() %}<option value="{{ id }}" {% if selecionada == id %}selected{% endif %}>{{ id }}. {{ opcao[0] }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 align-self-end"><button class="btn btn-success">Executar consulta</button></div>
+  </form>
+  {% if erro %}<div class="alert alert-danger" role="alert">{{ erro }}</div>{% endif %}
+  {% if titulo and resultado is not none %}
+    <h2 class="h5">{{ titulo }}</h2>
+    {% if resultado %}
+      <div class="table-responsive"><table class="table table-striped table-sm">
+        <thead><tr>{% for coluna in colunas %}<th>{{ coluna }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for linha in resultado %}<tr>{% for coluna in colunas %}<td>{{ linha[coluna] }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    {% elif request.method == 'POST' %}<p class="text-secondary">A consulta não encontrou resultados.</p>{% endif %}
+  {% endif %}
+{% endblock %}

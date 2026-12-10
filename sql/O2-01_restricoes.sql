@@ -1,0 +1,168 @@
+USE ru_ufrb;
+
+-- Campos obrigatórios e valores padrão definidos pelas regras do projeto.
+ALTER TABLE CATEGORIA_USUARIO
+    MODIFY nome VARCHAR(255) NOT NULL;
+
+ALTER TABLE PERFIL_ACESSO
+    MODIFY nome VARCHAR(255) NOT NULL;
+
+ALTER TABLE TIPO_REFEICAO
+    MODIFY nome VARCHAR(255) NOT NULL,
+    MODIFY valor DECIMAL(12,2) NOT NULL;
+
+ALTER TABLE FUNCIONARIO
+    MODIFY id_perfil INT NOT NULL,
+    MODIFY nome VARCHAR(255) NOT NULL,
+    MODIFY email_institucional VARCHAR(254) NOT NULL,
+    MODIFY identificacao VARCHAR(255) NOT NULL,
+    MODIFY status VARCHAR(255) NOT NULL;
+
+ALTER TABLE HORARIO_ATENDIMENTO
+    MODIFY id_tipo INT NOT NULL,
+    MODIFY `data` DATE NOT NULL,
+    MODIFY inicio TIME NOT NULL,
+    MODIFY termino TIME NOT NULL,
+    MODIFY capacidade_maxima INT NOT NULL,
+    MODIFY status VARCHAR(255) NOT NULL;
+
+ALTER TABLE USUARIO
+    MODIFY id_categoria INT NOT NULL,
+    MODIFY nome VARCHAR(255) NOT NULL,
+    MODIFY email VARCHAR(254) NOT NULL,
+    MODIFY contato VARCHAR(255) NOT NULL,
+    MODIFY status VARCHAR(255) NOT NULL;
+
+ALTER TABLE AGENDAMENTO
+    MODIFY id_usuario INT NOT NULL,
+    MODIFY id_horario INT NOT NULL,
+    MODIFY data_solicitacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MODIFY status VARCHAR(255) NOT NULL DEFAULT 'AGENDADO',
+    MODIFY codigo_qr VARCHAR(255) NOT NULL;
+
+ALTER TABLE AUDITORIA
+    MODIFY id_funcionario INT NOT NULL,
+    MODIFY operacao VARCHAR(255) NOT NULL,
+    MODIFY entidade_afetada VARCHAR(255) NOT NULL,
+    MODIFY data_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE CARTEIRA
+    MODIFY id_usuario INT NOT NULL,
+    MODIFY saldo DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    MODIFY data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE PAGAMENTO_PIX
+    MODIFY id_carteira INT NOT NULL,
+    MODIFY id_transacao_pix VARCHAR(255) NOT NULL,
+    MODIFY valor DECIMAL(12,2) NOT NULL,
+    MODIFY data_pagamento DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MODIFY comprovante VARCHAR(255) NOT NULL,
+    MODIFY status VARCHAR(255) NOT NULL DEFAULT 'AGUARDANDO_CONFERENCIA';
+
+ALTER TABLE REGISTRO_ACESSO
+    MODIFY id_agendamento INT NOT NULL,
+    MODIFY data_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MODIFY tipo_evento VARCHAR(255) NOT NULL;
+
+ALTER TABLE CONFERENCIA
+    MODIFY id_pagamento INT NOT NULL,
+    MODIFY id_funcionario INT NOT NULL,
+    MODIFY data_analise DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MODIFY decisao VARCHAR(255) NOT NULL;
+
+ALTER TABLE MOVIMENTACAO
+    MODIFY id_carteira INT NOT NULL,
+    MODIFY data_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MODIFY tipo VARCHAR(255) NOT NULL,
+    MODIFY valor DECIMAL(12,2) NOT NULL,
+    MODIFY descricao TEXT NOT NULL;
+
+ALTER TABLE OCORRENCIA
+    MODIFY id_usuario INT NOT NULL,
+    MODIFY data_ocorrencia DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MODIFY descricao TEXT NOT NULL,
+    MODIFY regra VARCHAR(255) NOT NULL,
+    MODIFY status VARCHAR(255) NOT NULL DEFAULT 'ABERTA';
+
+ALTER TABLE CONTESTACAO
+    MODIFY id_ocorrencia INT NOT NULL,
+    MODIFY id_usuario INT NOT NULL,
+    MODIFY data_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MODIFY justificativa TEXT NOT NULL,
+    MODIFY status VARCHAR(255) NOT NULL DEFAULT 'PENDENTE';
+
+ALTER TABLE PENALIDADE
+    MODIFY id_ocorrencia INT NOT NULL,
+    MODIFY id_funcionario INT NOT NULL,
+    MODIFY tipo VARCHAR(255) NOT NULL,
+    MODIFY data_aplicacao DATE NOT NULL,
+    MODIFY justificativa TEXT NOT NULL,
+    MODIFY status VARCHAR(255) NOT NULL DEFAULT 'VIGENTE';
+
+-- Chaves candidatas que não conflitam com a massa do enunciado.
+ALTER TABLE USUARIO
+    ADD CONSTRAINT uq_usuario_email UNIQUE (email),
+    ADD CONSTRAINT uq_usuario_matricula UNIQUE (matricula_ou_siape);
+
+ALTER TABLE FUNCIONARIO
+    ADD CONSTRAINT uq_funcionario_email UNIQUE (email_institucional);
+
+ALTER TABLE CARTEIRA
+    ADD CONSTRAINT uq_carteira_usuario UNIQUE (id_usuario);
+
+ALTER TABLE PAGAMENTO_PIX
+    ADD CONSTRAINT uq_pagamento_comprovante UNIQUE (comprovante);
+
+-- Domínios RN-01.
+ALTER TABLE USUARIO
+    ADD CONSTRAINT ck_usuario_status CHECK (status IN ('ATIVO', 'INATIVO', 'SUSPENSO'));
+
+ALTER TABLE FUNCIONARIO
+    ADD CONSTRAINT ck_funcionario_status CHECK (status IN ('ATIVO', 'INATIVO'));
+
+ALTER TABLE HORARIO_ATENDIMENTO
+    ADD CONSTRAINT ck_horario_status CHECK (status IN ('ABERTO', 'LOTADO', 'ENCERRADO', 'CANCELADO')),
+    ADD CONSTRAINT ck_horario_capacidade CHECK (capacidade_maxima > 0),
+    ADD CONSTRAINT ck_horario_intervalo CHECK (termino > inicio);
+
+ALTER TABLE AGENDAMENTO
+    ADD CONSTRAINT ck_agendamento_status CHECK (status IN ('AGENDADO', 'CANCELADO', 'ATENDIDO', 'FALTA'));
+
+ALTER TABLE TIPO_REFEICAO
+    ADD CONSTRAINT ck_tipo_refeicao_valor CHECK (valor > 0);
+
+ALTER TABLE PAGAMENTO_PIX
+    ADD CONSTRAINT ck_pagamento_status CHECK (status IN ('AGUARDANDO_CONFERENCIA', 'CONFIRMADO', 'REJEITADO')),
+    ADD CONSTRAINT ck_pagamento_valor CHECK (valor > 0);
+
+ALTER TABLE CONFERENCIA
+    ADD CONSTRAINT ck_conferencia_decisao CHECK (decisao IN ('CONFIRMADO', 'REJEITADO')),
+    ADD CONSTRAINT ck_conferencia_justificativa CHECK (decisao <> 'REJEITADO' OR justificativa IS NOT NULL);
+
+ALTER TABLE CARTEIRA
+    ADD CONSTRAINT ck_carteira_saldo CHECK (saldo >= 0);
+
+ALTER TABLE MOVIMENTACAO
+    ADD CONSTRAINT ck_movimentacao_tipo CHECK (tipo IN ('CREDITO', 'DEBITO')),
+    ADD CONSTRAINT ck_movimentacao_valor CHECK (valor > 0),
+    ADD CONSTRAINT ck_movimentacao_credito_origem CHECK (
+        tipo <> 'CREDITO' OR (id_pagamento IS NOT NULL AND id_agendamento IS NULL)
+    ),
+    ADD CONSTRAINT ck_movimentacao_debito_origem CHECK (
+        tipo <> 'DEBITO' OR (id_agendamento IS NOT NULL AND id_pagamento IS NULL)
+    );
+
+ALTER TABLE REGISTRO_ACESSO
+    ADD CONSTRAINT ck_registro_acesso_evento CHECK (tipo_evento IN ('ENTRADA', 'SAIDA'));
+
+ALTER TABLE OCORRENCIA
+    ADD CONSTRAINT ck_ocorrencia_status CHECK (status IN ('ABERTA', 'EM_ANALISE', 'PROCEDENTE', 'IMPROCEDENTE'));
+
+ALTER TABLE CONTESTACAO
+    ADD CONSTRAINT ck_contestacao_status CHECK (status IN ('PENDENTE', 'ACEITA', 'REJEITADA'));
+
+ALTER TABLE PENALIDADE
+    ADD CONSTRAINT ck_penalidade_status CHECK (status IN ('VIGENTE', 'CUMPRIDA', 'REVOGADA')),
+    ADD CONSTRAINT ck_penalidade_vigencia CHECK (
+        inicio_vigencia IS NULL OR fim_vigencia IS NULL OR fim_vigencia >= inicio_vigencia
+    );

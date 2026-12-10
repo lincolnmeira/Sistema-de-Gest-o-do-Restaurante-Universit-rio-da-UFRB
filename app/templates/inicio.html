@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Início | RU UFRB{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <section class="card shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h3">Bem-vindo ao sistema de demonstração</h1>
+          <p class="text-secondary">Selecione o usuário e o funcionário para esta sessão.</p>
+
+          {% if erro %}
+            <div class="alert alert-danger" role="alert">{{ erro }}</div>
+          {% endif %}
+
+          <form method="post" class="vstack gap-3">
+            <div>
+              <label for="id_usuario" class="form-label">Usuário</label>
+              <select id="id_usuario" name="id_usuario" class="form-select" required>
+                <option value="">Selecione um usuário</option>
+                {% for usuario in usuarios %}
+                  <option value="{{ usuario.id_usuario }}" {% if id_usuario|string == usuario.id_usuario|string %}selected{% endif %}>
+                    {{ usuario.nome }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="id_funcionario" class="form-label">Funcionário</label>
+              <select id="id_funcionario" name="id_funcionario" class="form-select" required>
+                <option value="">Selecione um funcionário</option>
+                {% for funcionario in funcionarios %}
+                  <option value="{{ funcionario.id_funcionario }}" {% if id_funcionario|string == funcionario.id_funcionario|string %}selected{% endif %}>
+                    {{ funcionario.nome }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-success">Iniciar sessão de demonstração</button>
+            </div>
+          </form>
+
+          {% if id_usuario and id_funcionario %}
+            <div class="alert alert-success mt-4 mb-0" role="status">
+              Seleção salva nesta sessão. As telas da demonstração serão adicionadas nas próximas etapas.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Agendamento | RU UFRB{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-4">Agendar refeição</h1>
+  {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ categoria }}" role="status">{{ mensagem }}</div>{% endfor %}
+  {% if erro %}<div class="alert alert-danger" role="alert">{{ erro }}</div>{% endif %}
+  {% if horarios %}
+    <div class="row g-3">
+      {% for horario in horarios %}
+        <div class="col-md-6 col-xl-4">
+          <section class="card shadow-sm h-100"><div class="card-body">
+            <h2 class="h5">{{ horario.tipo_refeicao }} · {{ horario.data }}</h2>
+            <p>{{ horario.inicio }}–{{ horario.termino }} · R$ {{ "%.2f"|format(horario.valor_refeicao) }}</p>
+            <p class="text-secondary">{{ horario.vagas_disponiveis }} de {{ horario.capacidade_maxima }} vagas disponíveis</p>
+            <form method="post" class="vstack gap-2">
+              <input type="hidden" name="id_horario" value="{{ horario.id_horario }}">
+              <label class="form-label mb-0" for="qr-{{ horario.id_horario }}">Código QR da demonstração</label>
+              <input class="form-control" id="qr-{{ horario.id_horario }}" name="codigo_qr" required>
+              <button class="btn btn-success" type="submit">Agendar e debitar</button>
+            </form>
+          </div></section>
+        </div>
+      {% endfor %}
+    </div>
+  {% elif not erro %}
+    <p class="text-secondary">Não há horários futuros abertos com vagas.</p>
+  {% endif %}
+{% endblock %}

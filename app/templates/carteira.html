@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Carteira e extrato | RU UFRB{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-4">Carteira e extrato</h1>
+  {% if erro %}
+    <div class="alert alert-warning" role="alert">{{ erro }}</div>
+  {% endif %}
+  {% if carteira %}
+    <section class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">{{ carteira.usuario }}</h2>
+        <p class="mb-0">Saldo atual: <strong>R$ {{ "%.2f"|format(carteira.saldo) }}</strong></p>
+      </div>
+    </section>
+    <section class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Movimentações</h2>
+        {% if movimentos %}
+          <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+              <thead><tr><th>Data</th><th>Tipo</th><th>Valor</th><th>Variação</th><th>Descrição</th></tr></thead>
+              <tbody>
+                {% for movimento in movimentos %}
+                  <tr>
+                    <td>{{ movimento.data_hora }}</td>
+                    <td>{{ movimento.tipo }}</td>
+                    <td>R$ {{ "%.2f"|format(movimento.valor) }}</td>
+                    <td>R$ {{ "%.2f"|format(movimento.variacao_saldo) }}</td>
+                    <td>{{ movimento.descricao }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-secondary mb-0">Ainda não há movimentações.</p>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

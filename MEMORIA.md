@@ -116,3 +116,9 @@
 
 
 - 2026-12-09 | Codex | aplicacao | O3-07 | Documentadas instalação, carga ordenada do banco, configuração segura do .env e inicialização local | arquivos: README.md, ESCOPO.md, MEMORIA.md | testado: fluxo completo em banco temporário MySQL 8.0.36 e Flask; dez consultas e operações Pix/agendamento aprovadas
+
+- 2026-12-15 | Codex | aplicacao | O3-06 | Criados PDFs de fala para os slides 23–26 e manual de execução e testes do app Flask/MySQL | arquivos: docs/Roteiro_Fala_Slides_23_26.md, docs/Roteiro_Fala_Slides_23_26.pdf, docs/Manual_Execucao_e_Testes.md, docs/Manual_Execucao_e_Testes.pdf, ESCOPO.md, MEMORIA.md | testado: PDFs verificados estruturalmente (cabeçalho, páginas, xref e EOF); testes SQL documentados para banco descartável
+
+- 2026-12-15 | Codex | aplicacao | O3-08 | Cadastrados horários fictícios de almoço e jantar entre 15 e 20/12/2026 para a demonstração | arquivos: sql/O3-08_horarios_demonstracao_dez2026.sql, ESCOPO.md, MEMORIA.md | testado: script executado duas vezes; total permaneceu em 12 horários abertos e os 12 aparecem na view usada pelo app
+
+- 2026-12-15 | Codex | aplicacao | O3-02 | Corrigida seleção de usuários sem carteira e removido 404 genérico nas telas de carteira e Pix | arquivos: app/app.py, app/templates/inicio.html, ESCOPO.md, MEMORIA.md | testado: Flask test client conferiu seleção, carteira existente e mensagem orientativa para usuário sem carteira

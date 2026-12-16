@@ -15,6 +15,7 @@
           <form method="post" class="vstack gap-3">
             <div>
               <label for="id_usuario" class="form-label">Usuário</label>
+              <div class="form-text mb-2">A demonstração lista usuários com carteira cadastrada.</div>
               <select id="id_usuario" name="id_usuario" class="form-select" required>
                 <option value="">Selecione um usuário</option>
                 {% for usuario in usuarios %}

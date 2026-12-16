@@ -61,12 +61,13 @@
 | ID | Tarefa | Depende de | Status | Responsável | Critério de aceite |
 |---|---|---|---|---|---|
 | O3-01 | Esqueleto Flask (antiga T-07): `.env`, conexão, layout, menu e seleção de usuário/funcionário | — | feito | Codex | Base existente preservada para as próximas telas. |
-| O3-02 | Tela de carteira e extrato | O2-03, O3-01 | feito | Codex | Exibe saldo e extrato por SELECT em views. |
+| O3-02 | Tela de carteira e extrato | O2-03, O3-01 | feito | Codex | Exibe saldo e extrato por SELECT em views; seleção limita-se a usuários com carteira e ausência de carteira mostra orientação clara. |
 | O3-03 | Telas de registro e conferência Pix | O2-03, O2-04, O3-01 | feito | Codex | Consulta pendências em view e chama procedures; apresenta mensagens do banco. |
 | O3-04 | Tela de agendamento | O2-03, O2-04, O3-01 | feito | Codex | Exibe vagas em view e chama procedure de agendamento. |
 | O3-05 | Tela de consultas e views | T-03 a T-06, O2-03, O3-01 | feito | Codex | Executa as consultas 1–10 e exibe resultados e explicações curtas. |
-| O3-06 | Roteiro da demonstração e capturas em `docs/prints/` | O3-02 a O3-05 | bloqueado | Codex | Roteiro de até 5 minutos demonstra os fluxos e as duas procedures. |
+| O3-06 | Roteiro de fala e manual do sistema | O3-02 a O3-05 | feito | Codex | PDF com falas para os slides atribuídos e PDF com preparação do MySQL, inicialização/uso do Flask e instruções dos testes. |
 | O3-07 | Instruções de instalação e execução no README | O3-01 | feito | Codex | README explica instalação, configuração `.env` e inicialização local. |
+| O3-08 | Horários de demonstração para 15–20/12/2026 | O3-04 | feito | Codex | Script idempotente cadastra almoço e jantar abertos por dia; horários aparecem no app até 20/12/2026. |
 
 ## Fora do escopo
 

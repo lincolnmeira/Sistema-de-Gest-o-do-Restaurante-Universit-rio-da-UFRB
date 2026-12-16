@@ -48,7 +48,9 @@ def carregar_opcoes():
     try:
         cursor = conexao.cursor(dictionary=True)
         cursor.execute(
-            "SELECT id_usuario, nome FROM vw_usuarios_ativos ORDER BY nome"
+            "SELECT u.id_usuario, u.nome FROM vw_usuarios_ativos AS u "
+            "JOIN vw_carteira_resumo AS c ON c.id_usuario = u.id_usuario "
+            "ORDER BY u.nome"
         )
         usuarios = cursor.fetchall()
         cursor.execute(
@@ -100,7 +102,13 @@ def carteira():
         )
         resumo = cursor.fetchone()
         if resumo is None:
-            abort(404)
+            cursor.close()
+            return render_template(
+                "carteira.html",
+                erro="O usuário selecionado não possui carteira. Volte ao início e escolha um usuário com carteira.",
+                carteira=None,
+                movimentos=[],
+            )
         cursor.execute(
             "SELECT data_hora, tipo, valor, variacao_saldo, descricao "
             "FROM vw_extrato_carteira WHERE id_carteira = %s "
@@ -132,7 +140,12 @@ def pix():
         )
         carteira_usuario = cursor.fetchone()
         if carteira_usuario is None:
-            abort(404)
+            cursor.close()
+            return render_template(
+                "pix.html",
+                erro="O usuário selecionado não possui carteira. Volte ao início e escolha um usuário com carteira.",
+                pagamentos=[],
+            )
 
         if request.method == "POST":
             acao = request.form.get("acao")
